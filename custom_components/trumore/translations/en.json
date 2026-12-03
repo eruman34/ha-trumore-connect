@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Trumore account",
+        "description": "E-mail and password are asked once; Home Assistant stores them itself.",
+        "data": {
+          "username": "E-mail",
+          "password": "Password"
+        }
+      },
+      "select_vehicle": {
+        "title": "Select vehicle",
+        "data": {
+          "vin": "Vehicle"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Trumore re-authentication",
+        "description": "The session could not be renewed. Re-enter your password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach Trumore servers.",
+      "invalid_auth": "Authentication failed — check e-mail/password.",
+      "no_vehicle": "No active vehicle found on this account."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Re-authentication successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Update interval",
+        "description": "How often the vehicle is polled. At least 10 minutes.",
+        "data": {
+          "scan_interval": "Poll interval (minutes)"
+        }
+      }
+    },
+    "error": {
+      "interval_too_small": "The interval must be at least 10 minutes."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": { "name": "Battery" },
+      "range": { "name": "Range" },
+      "battery_energy": { "name": "Battery Energy" },
+      "data_timestamp": { "name": "Data Timestamp" },
+      "tire_pressure_frontLeft": { "name": "Tire Pressure front left" },
+      "tire_pressure_frontRight": { "name": "Tire Pressure front right" },
+      "tire_pressure_rearLeft": { "name": "Tire Pressure rear left" },
+      "tire_pressure_rearRight": { "name": "Tire Pressure rear right" },
+      "odometer": { "name": "Odometer" },
+      "outside_temperature": { "name": "Outside Temperature" },
+      "inside_temperature": { "name": "Inside Temperature" },
+      "battery_12v": { "name": "12V Battery" },
+      "last_trip_distance": { "name": "Last Trip Distance" },
+      "last_trip_duration": { "name": "Last Trip Duration" },
+      "last_trip_average_consumption": { "name": "Last Trip Average Consumption" },
+      "last_trip_time": { "name": "Last Trip Time" },
+      "last_trip_average_speed": { "name": "Last Trip Average Speed" },
+      "trip_since_reset_distance": { "name": "Trip Since Reset Distance" },
+      "trip_since_reset_duration": { "name": "Trip Since Reset Duration" },
+      "trip_since_reset_average_consumption": { "name": "Trip Since Reset Average Consumption" },
+      "trip_since_reset_average_speed": { "name": "Trip Since Reset Average Speed" }
+    },
+    "text": {
+      "drive_mode": { "name": "Drive Mode" }
+    }
+  }
+}

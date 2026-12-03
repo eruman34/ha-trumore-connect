@@ -1,0 +1,72 @@
+"""DataUpdateCoordinator for Trumore."""
+from __future__ import annotations
+
+from datetime import timedelta
+import logging
+
+import aiohttp
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .const import (
+    CONF_MODEL,
+    CONF_SCAN_INTERVAL,
+    CONF_VIN,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    MIN_SCAN_INTERVAL,
+    USER_AGENT,
+)
+from .trumore_api import TrumoreApiError, TrumoreAuthError, TrumoreClient
+
+_LOGGER = logging.getLogger(__name__)
+
+type TrumoreConfigEntry = ConfigEntry[TrumoreCoordinator]
+
+
+def scan_interval_minutes(entry: TrumoreConfigEntry) -> int:
+    return max(
+        MIN_SCAN_INTERVAL,
+        int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)),
+    )
+
+
+class TrumoreCoordinator(DataUpdateCoordinator[dict]):
+    """Poll the Trumore cloud for vehicle telemetry."""
+
+    config_entry: TrumoreConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: TrumoreConfigEntry) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=timedelta(minutes=scan_interval_minutes(entry)),
+        )
+        session: aiohttp.ClientSession = async_get_clientsession(hass)
+        self.client = TrumoreClient(session, entry.data["username"], entry.data["password"])
+        state = entry.data.get("token_state")
+        if state:
+            self.client.load_token_state(state)
+
+    async def _async_update_data(self) -> dict:
+        try:
+            info = await self.client.vehicle_info(self.config_entry.data[CONF_VIN])
+        except TrumoreAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except TrumoreApiError as err:
+            raise UpdateFailed(str(err)) from err
+
+        # persist rotated tokens so restarts don't force a fresh login
+        state = self.client.token_state()
+        if state != self.config_entry.data.get("token_state"):
+            new_data = {**self.config_entry.data, "token_state": state}
+            self.hass.config_entries.async_update_entry(self.config_entry, data=new_data)
+        return self.client.extract(info)
+
+    async def async_shutdown(self) -> None:
+        await super().async_shutdown()

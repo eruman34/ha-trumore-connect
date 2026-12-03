@@ -1,0 +1,12 @@
+{
+  "domain": "trumore",
+  "name": "Trumore Connect",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/eruman34/ha-trumore-connect",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/eruman34/ha-trumore-connect/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
