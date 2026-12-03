@@ -11,6 +11,18 @@ for your TOGG vehicle — polled from the Trumore cloud, no extra hardware.
 > sponsored by TOGG or Trumore. "Trumore" and "TOGG" are trademarks of
 > their respective owners.
 
+## Screenshots
+
+The device page shows the vehicle with its controls and entities. The
+serial number is partly redacted; the trailing characters are kept.
+
+![Trumore Connect device page](docs/screenshots/device-overview.png)
+
+Sensor entities (values in %, kWh, km, PSI, °C) and the diagnostic GPS
+readings:
+
+![Trumore Connect sensor entities](docs/screenshots/device-sensors.png)
+
 ## How it works
 
 During setup you enter your Trumore e-mail and password **once**; Home
