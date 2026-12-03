@@ -113,9 +113,8 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         # battery (entity category is not consulted — see findBatteryEntity in
         # home-assistant/frontend), so the traction battery must be the only
         # battery-class sensor on the device. A car battery icon is set
-        # explicitly instead; the entity stays diagnostic.
+        # explicitly instead.
         icon="mdi-car_battery",
-        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("battery_12v"),
     ),
     TrumoreSensorDescription(

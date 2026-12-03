@@ -31,7 +31,7 @@ name in the Trumore app, e.g. `T10X`):
 - `sensor.<model>_outside_temperature` / `..._inside_temperature` (°C)
 - `sensor.<model>_12v_battery` — 12 V auxiliary battery (%); deliberately not
   `device_class=battery` so the device's battery badge always reflects the
-  traction battery (diagnostic entity)
+  traction battery
 - `sensor.<model>_gps_latitude` / `..._gps_longitude` — raw GPS coordinates
   (diagnostic entities; the device tracker exposes them as attributes)
 - `sensor.<model>_last_trip_*` / `sensor.<model>_trip_since_reset_*` — trip computer

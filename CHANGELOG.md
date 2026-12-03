@@ -28,10 +28,12 @@ First release.
 - Resilient readings: impossible/placeholder values from the cloud
   (e.g. range ≥ 900 km, the app's "--" case) or a sleeping vehicle keep
   the last valid value instead of dropping entities to `unknown`.
-- The device-level battery indicator always reflects the traction battery;
-  the 12 V auxiliary battery is a diagnostic entity without the `battery`
-  device class (the frontend picks the badge from the first battery-class
-  sensor on the device and ignores entity categories).
+- The device-level battery indicator always reflects the traction battery.
+  The 12 V auxiliary battery is a normal sensor deliberately left without
+  the `battery` device class — the frontend computes the device battery
+  badge from the first sensor whose device class is `battery` and ignores
+  entity categories, so keeping it class-free pins the badge to the
+  traction battery while both readings stay listed side by side.
 
 ### Notes
 
