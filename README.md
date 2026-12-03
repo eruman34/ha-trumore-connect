@@ -59,6 +59,16 @@ directory, restart Home Assistant, then add the "Trumore Connect" integration.
   integration may need an update — please open an issue.
 - Credentials never leave the Home Assistant config entry storage.
 
+## Disclaimer
+
+This integration talks to the Trumore cloud **with your own Trumore
+account**; account availability, the terms of the service and the accuracy
+of the data reported by the vehicle are entirely on the TOGG/Trumore side.
+The authors of this project are not responsible for your account, for the
+service being changed, rate-limited or discontinued, or for any decisions
+made based on the reported values. The software is provided "as is",
+without warranty of any kind, as stated in the LICENSE.
+
 ## License
 
 MIT — applies to the code in this repository only. The MIT license does not

@@ -13,6 +13,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
+    EntityCategory,
     UnitOfEnergy,
     UnitOfLength,
     UnitOfPressure,
@@ -108,6 +109,9 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         native_unit_of_measurement="%",
         device_class=SensorDeviceClass.BATTERY,
         state_class=SensorStateClass.MEASUREMENT,
+        # diagnostic so the device-level battery badge always shows the
+        # traction battery, not the auxiliary 12 V one
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("battery_12v"),
     ),
     TrumoreSensorDescription(
