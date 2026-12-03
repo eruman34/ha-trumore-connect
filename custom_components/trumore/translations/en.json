@@ -61,6 +61,8 @@
       "outside_temperature": { "name": "Outside Temperature" },
       "inside_temperature": { "name": "Inside Temperature" },
       "battery_12v": { "name": "12V Battery" },
+      "latitude": { "name": "GPS Latitude" },
+      "longitude": { "name": "GPS Longitude" },
       "last_trip_distance": { "name": "Last Trip Distance" },
       "last_trip_duration": { "name": "Last Trip Duration" },
       "last_trip_average_consumption": { "name": "Last Trip Average Consumption" },

@@ -107,12 +107,34 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         key="battery_12v",
         translation_key="battery_12v",
         native_unit_of_measurement="%",
-        device_class=SensorDeviceClass.BATTERY,
         state_class=SensorStateClass.MEASUREMENT,
-        # diagnostic so the device-level battery badge always shows the
-        # traction battery, not the auxiliary 12 V one
+        # Deliberately WITHOUT device_class="battery": the frontend picks the
+        # device battery badge from the first sensor whose device_class is
+        # battery (entity category is not consulted — see findBatteryEntity in
+        # home-assistant/frontend), so the traction battery must be the only
+        # battery-class sensor on the device. A car battery icon is set
+        # explicitly instead; the entity stays diagnostic.
+        icon="mdi-car_battery",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("battery_12v"),
+    ),
+    TrumoreSensorDescription(
+        key="latitude",
+        translation_key="latitude",
+        native_unit_of_measurement="°",
+        suggested_display_precision=6,
+        icon="mdi-crosshairs-gps",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("latitude"),
+    ),
+    TrumoreSensorDescription(
+        key="longitude",
+        translation_key="longitude",
+        native_unit_of_measurement="°",
+        suggested_display_precision=6,
+        icon="mdi-crosshairs-gps",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("longitude"),
     ),
     TrumoreSensorDescription(
         key="last_trip_km",

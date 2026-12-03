@@ -21,14 +21,17 @@ First release.
   consumption, average speed, time) and since-reset totals.
 - Read-only `text` entity mirroring the current drive mode.
 - GPS `device_tracker` with zone support (the vehicle position reported by
-  the Trumore cloud).
+  the Trumore cloud), plus raw `gps_latitude`/`gps_longitude` diagnostic
+  sensors.
 - Configurable polling interval in the integration Options
   (default and minimum 10 minutes).
 - Resilient readings: impossible/placeholder values from the cloud
   (e.g. range ≥ 900 km, the app's "--" case) or a sleeping vehicle keep
   the last valid value instead of dropping entities to `unknown`.
 - The device-level battery indicator always reflects the traction battery;
-  the 12 V auxiliary battery is exposed as a diagnostic entity.
+  the 12 V auxiliary battery is a diagnostic entity without the `battery`
+  device class (the frontend picks the badge from the first battery-class
+  sensor on the device and ignores entity categories).
 
 ### Notes
 
