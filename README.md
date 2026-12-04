@@ -13,15 +13,23 @@ for your TOGG vehicle — polled from the Trumore cloud, no extra hardware.
 
 ## Screenshots
 
-The device page shows the vehicle with its controls and entities. The
-serial number is partly redacted; the trailing characters are kept.
+The device card identifies the vehicle. The serial number is partially
+redacted — only the trailing digits remain readable.
 
-![Trumore Connect device page](docs/screenshots/device-overview.png)
+![Trumore Connect device card](docs/screenshots/device-info.png)
 
-Sensor entities (values in %, kWh, km, PSI, °C) and the diagnostic GPS
-readings:
+Vehicle sensor entities — battery, energy, temperatures, last-trip data,
+odometer and range:
 
-![Trumore Connect sensor entities](docs/screenshots/device-sensors.png)
+![Vehicle sensor entities, part 1](docs/screenshots/sensors-vehicle.png)
+
+Sensor list continued — tyre pressures and since-reset trip totals:
+
+![Sensor entities, part 2](docs/screenshots/sensors-driving.png)
+
+Diagnostic entities — the GPS coordinate values are redacted:
+
+![Diagnostic entities](docs/screenshots/diagnostic.png)
 
 ## How it works
 
