@@ -66,7 +66,7 @@ integration under Settings → Devices & Services.
 
 <details>
 <summary>Manual</summary>
-Copy `custom_components/trumore/` into your Home Assistant `config/custom_components/`
+Copy `custom_components/trumore_connect/` into your Home Assistant `config/custom_components/`
 directory, restart Home Assistant, then add the "Trumore Connect" integration.
 </details>
 

@@ -1,6 +1,6 @@
 """Constants for the Trumore (Togg) integration."""
 
-DOMAIN = "trumore"
+DOMAIN = "trumore_connect"
 
 AUTH_BASE = "https://toggid.togg.cloud"
 REALM = AUTH_BASE + "/auth/realms/toggid"

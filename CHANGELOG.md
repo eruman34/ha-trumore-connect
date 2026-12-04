@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.1.2] - 2026-12-04
+
+### Changed
+- **Breaking:** the integration domain and folder were renamed from
+  `trumore` to `trumore_connect` to match the integration's display name.
+  Existing installs must remove the old "Trumore Connect" config entry and
+  add the integration again after updating; entity IDs do not change.
+
 ## [0.1.1] - 2026-12-04
 
 ### Fixed

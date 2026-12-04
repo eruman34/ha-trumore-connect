@@ -1,5 +1,5 @@
 {
-  "domain": "trumore",
+  "domain": "trumore_connect",
   "name": "Trumore Connect",
   "codeowners": [],
   "config_flow": true,
@@ -8,5 +8,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/eruman34/ha-trumore-connect/issues",
   "requirements": [],
-  "version": "0.1.1"
+  "version": "0.1.2"
 }
