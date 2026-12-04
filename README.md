@@ -13,17 +13,17 @@ for your TOGG vehicle — polled from the Trumore cloud, no extra hardware.
 
 ## Screenshots
 
+![Trumore Connect](docs/screenshots/app-logo.png)
 
-![Trumore Connect device card](docs/screenshots/device-info.png)
+![device](docs/screenshots/device-info.png)
 
-Vehicle sensor entities — battery, energy, temperatures, last-trip data,
-odometer and range:
+![sensors](docs/screenshots/sensors-vehicle.png)
 
-![Vehicle sensor entities, part 1](docs/screenshots/sensors-vehicle.png)
+![sensors](docs/screenshots/sensors-driving.png)
 
-![Sensor entities, part 2](docs/screenshots/sensors-driving.png)
+![diagnostic](docs/screenshots/diagnostic.png)
 
-![Diagnostic entities](docs/screenshots/diagnostic.png)
+Serial number and GPS values are redacted.
 
 ## How it works
 
