@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.1.4] - 2026-12-04
+
+### Changed
+- Sensor translation keys are now lowercase (`tire_pressure_front_left` etc.)
+  to satisfy Hassfest; entity names and IDs are unchanged.
+- Brand images resized to the required 256x256 / 512x512.
+
 ## [0.1.3] - 2026-12-04
 
 ### Changed
