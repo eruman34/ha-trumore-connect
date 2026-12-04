@@ -61,16 +61,16 @@
       "data_timestamp": {
         "name": "Data Timestamp"
       },
-      "tire_pressure_frontLeft": {
+      "tire_pressure_front_left": {
         "name": "Tire Pressure front left"
       },
-      "tire_pressure_frontRight": {
+      "tire_pressure_front_right": {
         "name": "Tire Pressure front right"
       },
-      "tire_pressure_rearLeft": {
+      "tire_pressure_rear_left": {
         "name": "Tire Pressure rear left"
       },
-      "tire_pressure_rearRight": {
+      "tire_pressure_rear_right": {
         "name": "Tire Pressure rear right"
       },
       "odometer": {

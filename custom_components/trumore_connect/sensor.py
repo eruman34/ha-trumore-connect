@@ -72,12 +72,17 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
     *(
         TrumoreSensorDescription(
             key=f"tpms_{api_key}",
-            translation_key=f"tire_pressure_{api_key}",
+            translation_key=f"tire_pressure_{corner}",
             native_unit_of_measurement=UnitOfPressure.PSI,
             state_class=SensorStateClass.MEASUREMENT,
             value_fn=(lambda d, k=f"tpms_{api_key}": d.get(k)),
         )
-        for api_key in ("frontLeft", "frontRight", "rearLeft", "rearRight")
+        for api_key, corner in (
+            ("frontLeft", "front_left"),
+            ("frontRight", "front_right"),
+            ("rearLeft", "rear_left"),
+            ("rearRight", "rear_right"),
+        )
     ),
     TrumoreSensorDescription(
         key="odometer_km",
