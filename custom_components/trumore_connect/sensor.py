@@ -201,6 +201,12 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d.get("trip_since_reset_avg_speed"),
     ),
+    TrumoreSensorDescription(
+        key="drive_mode",
+        translation_key="drive_mode",
+        icon="mdi:steering",
+        value_fn=lambda d: d.get("drive_mode"),
+    ),
 )
 
 
@@ -252,7 +258,9 @@ class TrumoreSensor(RestoreEntity, CoordinatorEntity[TrumoreCoordinator], Sensor
                     try:
                         self._last_valid = float(last.state)
                     except ValueError:
-                        pass
+                        # plain text states (e.g. drive mode) are kept as-is
+                        if self.entity_description.native_unit_of_measurement is None:
+                            self._last_valid = last.state
 
     @property
     def native_value(self):

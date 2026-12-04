@@ -49,32 +49,78 @@
   },
   "entity": {
     "sensor": {
-      "battery": { "name": "Battery" },
-      "range": { "name": "Range" },
-      "battery_energy": { "name": "Battery Energy" },
-      "data_timestamp": { "name": "Data Timestamp" },
-      "tire_pressure_frontLeft": { "name": "Tire Pressure front left" },
-      "tire_pressure_frontRight": { "name": "Tire Pressure front right" },
-      "tire_pressure_rearLeft": { "name": "Tire Pressure rear left" },
-      "tire_pressure_rearRight": { "name": "Tire Pressure rear right" },
-      "odometer": { "name": "Odometer" },
-      "outside_temperature": { "name": "Outside Temperature" },
-      "inside_temperature": { "name": "Inside Temperature" },
-      "battery_12v": { "name": "12V Battery" },
-      "latitude": { "name": "GPS Latitude" },
-      "longitude": { "name": "GPS Longitude" },
-      "last_trip_distance": { "name": "Last Trip Distance" },
-      "last_trip_duration": { "name": "Last Trip Duration" },
-      "last_trip_average_consumption": { "name": "Last Trip Average Consumption" },
-      "last_trip_time": { "name": "Last Trip Time" },
-      "last_trip_average_speed": { "name": "Last Trip Average Speed" },
-      "trip_since_reset_distance": { "name": "Trip Since Reset Distance" },
-      "trip_since_reset_duration": { "name": "Trip Since Reset Duration" },
-      "trip_since_reset_average_consumption": { "name": "Trip Since Reset Average Consumption" },
-      "trip_since_reset_average_speed": { "name": "Trip Since Reset Average Speed" }
-    },
-    "text": {
-      "drive_mode": { "name": "Drive Mode" }
+      "battery": {
+        "name": "Battery"
+      },
+      "range": {
+        "name": "Range"
+      },
+      "battery_energy": {
+        "name": "Battery Energy"
+      },
+      "data_timestamp": {
+        "name": "Data Timestamp"
+      },
+      "tire_pressure_frontLeft": {
+        "name": "Tire Pressure front left"
+      },
+      "tire_pressure_frontRight": {
+        "name": "Tire Pressure front right"
+      },
+      "tire_pressure_rearLeft": {
+        "name": "Tire Pressure rear left"
+      },
+      "tire_pressure_rearRight": {
+        "name": "Tire Pressure rear right"
+      },
+      "odometer": {
+        "name": "Odometer"
+      },
+      "outside_temperature": {
+        "name": "Outside Temperature"
+      },
+      "inside_temperature": {
+        "name": "Inside Temperature"
+      },
+      "battery_12v": {
+        "name": "12V Battery"
+      },
+      "latitude": {
+        "name": "GPS Latitude"
+      },
+      "longitude": {
+        "name": "GPS Longitude"
+      },
+      "last_trip_distance": {
+        "name": "Last Trip Distance"
+      },
+      "last_trip_duration": {
+        "name": "Last Trip Duration"
+      },
+      "last_trip_average_consumption": {
+        "name": "Last Trip Average Consumption"
+      },
+      "last_trip_time": {
+        "name": "Last Trip Time"
+      },
+      "last_trip_average_speed": {
+        "name": "Last Trip Average Speed"
+      },
+      "trip_since_reset_distance": {
+        "name": "Trip Since Reset Distance"
+      },
+      "trip_since_reset_duration": {
+        "name": "Trip Since Reset Duration"
+      },
+      "trip_since_reset_average_consumption": {
+        "name": "Trip Since Reset Average Consumption"
+      },
+      "trip_since_reset_average_speed": {
+        "name": "Trip Since Reset Average Speed"
+      },
+      "drive_mode": {
+        "name": "Drive Mode"
+      }
     }
   }
 }

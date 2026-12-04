@@ -46,10 +46,11 @@ name in the Trumore app, e.g. `T10X`):
 - `sensor.<model>_12v_battery` — 12 V auxiliary battery (%); deliberately not
   `device_class=battery` so the device's battery badge always reflects the
   traction battery
+- `sensor.<model>_drive_mode` — the drive mode currently selected in the
+  vehicle (read-only mirror; the Trumore app does not allow setting it)
 - `sensor.<model>_gps_latitude` / `..._gps_longitude` — raw GPS coordinates
   (diagnostic entities; the device tracker exposes them as attributes)
 - `sensor.<model>_last_trip_*` / `sensor.<model>_trip_since_reset_*` — trip computer
-- `text.<model>_drive_mode` — current drive mode (read-only)
 - `device_tracker.<model>_position` — GPS position / zone state
 
 Values are kept from the last valid reading when the vehicle is asleep or the

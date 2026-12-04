@@ -71,9 +71,7 @@
       "trip_since_reset_distance": { "name": "Trip Since Reset Distance" },
       "trip_since_reset_duration": { "name": "Trip Since Reset Duration" },
       "trip_since_reset_average_consumption": { "name": "Trip Since Reset Average Consumption" },
-      "trip_since_reset_average_speed": { "name": "Trip Since Reset Average Speed" }
-    },
-    "text": {
+      "trip_since_reset_average_speed": { "name": "Trip Since Reset Average Speed" },
       "drive_mode": { "name": "Drive Mode" }
     }
   }

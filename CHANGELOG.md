@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.1.3] - 2026-12-04
+
+### Changed
+- **Breaking (entity ID):** drive mode is now a sensor
+  (`sensor.<model>_drive_mode`) instead of a `text` entity. The `text`
+  domain implies the value can be edited, and Home Assistant groups text
+  entities under "Controls" on the device page — but the Trumore app
+  offers no way to set the drive mode (it does not even display it), so
+  the state is a read-only observation and belongs in the sensor list.
+
 ## [0.1.2] - 2026-12-04
 
 ### Changed
