@@ -114,7 +114,7 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         # home-assistant/frontend), so the traction battery must be the only
         # battery-class sensor on the device. A car battery icon is set
         # explicitly instead.
-        icon="mdi-car_battery",
+        icon="mdi:car-battery",
         value_fn=lambda d: d.get("battery_12v"),
     ),
     TrumoreSensorDescription(
@@ -122,7 +122,7 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         translation_key="latitude",
         native_unit_of_measurement="°",
         suggested_display_precision=6,
-        icon="mdi-crosshairs-gps",
+        icon="mdi:map-marker-radius",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("latitude"),
     ),
@@ -131,7 +131,7 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         translation_key="longitude",
         native_unit_of_measurement="°",
         suggested_display_precision=6,
-        icon="mdi-crosshairs-gps",
+        icon="mdi:map-marker-radius",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("longitude"),
     ),

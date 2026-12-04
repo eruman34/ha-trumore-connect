@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.1.1] - 2026-12-04
+
+### Fixed
+
+- 12 V battery and GPS latitude/longitude sensors now actually show their
+  icons. The `mdi-name` (dash) icon format is not resolved by current
+  Home Assistant frontends — those three entities rendered icon-less.
+  Icons are now given in the standard `mdi:name` format:
+  `mdi:car-battery` for the 12 V battery, `mdi:map-marker-radius` for
+  the GPS coordinate sensors.
+
 ## [0.1.0] - 2026-12-03
 
 First release.
