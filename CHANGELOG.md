@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.1.5] - 2026-12-14
+
+### Changed
+- README install section now leads with finding "Trumore Connect" in the
+  Home Assistant Marketplace / HACS search (the repository is a catalog
+  default); custom-repository and manual install moved to a fallback
+  section. No code changes.
+
 ## [0.1.4] - 2026-12-04
 
 ### Changed

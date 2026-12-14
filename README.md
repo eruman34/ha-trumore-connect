@@ -61,13 +61,17 @@ Options, minimum 10 minutes).
 
 ## Install
 
-**Home Assistant Marketplace (2026.11+):** add this repository as a custom
-repository under Settings → Marketplace, install, restart, then add the
-integration under Settings → Devices & Services.
+**Home Assistant Marketplace (built into HA 2026.11+):** search for
+"Trumore Connect" under Settings → Marketplace, install, restart, then add
+the integration under Settings → Devices & Services.
+
+**HACS (HA < 2026.11):** search for "Trumore Connect" under
+HACS → Integrations and install it.
 
 <details>
-<summary>Manual</summary>
-Copy `custom_components/trumore_connect/` into your Home Assistant `config/custom_components/`
+<summary>Manual / custom repository</summary>
+Add this repository as a custom repository in the Marketplace (or HACS),
+or copy `custom_components/trumore_connect/` into your Home Assistant `config/custom_components/`
 directory, restart Home Assistant, then add the "Trumore Connect" integration.
 </details>
 
