@@ -36,6 +36,9 @@ class TrumoreSensorDescription(SensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], Any]
     # when the API returns a sentinel/None, hold the last valid value instead
     keep_last: bool = True
+    # shown when no value was ever received (fresh install) — keeps the entity
+    # readable instead of "unknown" for coordinates that legitimately start at 0
+    default: Any = None
 
 
 SENSORS: tuple[TrumoreSensorDescription, ...] = (
@@ -130,6 +133,7 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         icon="mdi:map-marker-radius",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("latitude"),
+        default=0.0,
     ),
     TrumoreSensorDescription(
         key="longitude",
@@ -139,6 +143,7 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         icon="mdi:map-marker-radius",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("longitude"),
+        default=0.0,
     ),
     TrumoreSensorDescription(
         key="last_trip_km",
@@ -278,6 +283,8 @@ class TrumoreSensor(RestoreEntity, CoordinatorEntity[TrumoreCoordinator], Sensor
             return dt_util.parse_datetime(value)
         if value is not None:
             self._last_valid = value
-        elif self.entity_description.keep_last:
+        elif self.entity_description.keep_last and self._last_valid is not None:
             return self._last_valid
+        elif self.entity_description.default is not None:
+            return self.entity_description.default
         return value
