@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+import asyncio
 import logging
 from functools import partial
 
@@ -51,6 +52,8 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
         )
         session: aiohttp.ClientSession = async_get_clientsession(hass)
         self.client = TrumoreClient(session, entry.data["username"], entry.data["password"])
+        # A/C target staged by the number entity, sent with the next start
+        self.climate_pending_target: float | None = None
         state = entry.data.get("token_state")
         if state:
             self.client.load_token_state(state)
@@ -89,7 +92,11 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
             data["climate_target"] = None
 
     async def async_send_climate(self, action: int, target_c: float) -> None:
-        """Start (1) / stop (0) the remote A/C with a target temperature."""
+        """Start (1) / stop (0) the remote A/C with a target temperature.
+
+        A deeply sleeping vehicle drops the first command; the switch's
+        reconcile task resends like the app does until the status confirms.
+        """
         await self.client.ensure_auth()
         remote = TrumoreRemoteControl(
             self.client.access_token or "", self.client.device_id()

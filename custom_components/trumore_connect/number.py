@@ -1,7 +1,10 @@
-"""Target temperature control for the Trumore remote A/C."""
-from __future__ import annotations
+"""Target temperature control for the Trumore remote A/C.
 
-import asyncio
+The climate service has no standalone "set temperature": the value travels
+inside a start command. Like the app, changing the value while the A/C runs
+is not sent anywhere — it is stored and applied on the next start.
+"""
+from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
@@ -13,7 +16,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_MODEL, CONF_VIN, DOMAIN
 from .coordinator import TrumoreConfigEntry, TrumoreCoordinator
-from .remote_control import ACTION_START
 
 # observed in the Trumore app; the car clamps values outside this band
 MIN_TARGET = 16.0
@@ -43,7 +45,6 @@ class TrumoreClimateTarget(CoordinatorEntity[TrumoreCoordinator], NumberEntity):
     ) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}-climate-target"
-        self._last: float | None = None
         vin = entry.data[CONF_VIN]
         model = entry.data.get(CONF_MODEL, "Togg")
         self._attr_device_info = DeviceInfo(
@@ -56,24 +57,18 @@ class TrumoreClimateTarget(CoordinatorEntity[TrumoreCoordinator], NumberEntity):
 
     @property
     def native_value(self) -> float | None:
+        pending = self.coordinator.climate_pending_target
+        if pending is not None:
+            return pending
         value = (self.coordinator.data or {}).get("climate_target")
-        if value is not None:
-            self._last = float(value)
-        return self._last
+        return float(value) if value is not None else None
 
     @property
     def available(self) -> bool:
         return self.coordinator.last_update_success
 
     async def async_set_native_value(self, value: float) -> None:
-        # the climate service has no standalone "set temperature": the value
-        # travels with a start command, which also refreshes the 15-minute run
-        # window when the A/C is already active
         value = max(MIN_TARGET, min(MAX_TARGET, value))
-        await self.coordinator.async_send_climate(ACTION_START, value)
-        self._last = value
-        self.hass.async_create_task(self._reconcile())
-
-    async def _reconcile(self) -> None:
-        await asyncio.sleep(45)
-        await self.coordinator.async_request_refresh()
+        # stored only; the switch sends it with the next start command
+        self.coordinator.climate_pending_target = value
+        self.async_write_ha_state()

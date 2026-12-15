@@ -153,10 +153,11 @@ class TrumoreRemoteControl:
     def set_climate(self, vin: str, action: int, target_c: float) -> None:
         """Send start/stop with a target temperature.
 
-        The server never sends a normal unary reply: the call ends as an
-        "END_STREAM" error or a deadline — in both cases the command has been
-        delivered (verified against the vehicle; the status confirms minutes
-        later). Only real protocol errors (auth, bad request) are raised.
+        The reply is a stream with one message: {1: command-uuid, 2: state}.
+        state "FAILED" means the vehicle (e.g. deeply asleep) rejected the
+        command and a resend is worth trying; anything else is accepted.
+        A stream that ends with no message (END_STREAM error) counts as
+        accepted — observed behaviour of the gateway on success.
         """
         inner = (
             _varint_field(1, action)
@@ -165,13 +166,23 @@ class TrumoreRemoteControl:
         )
         request = _field_bytes(1, vin.encode()) + _field_bytes(2, inner)
         with self._channel() as channel:
-            stub = channel.unary_unary(
+            stub = channel.unary_stream(
                 _SEND,
                 request_serializer=lambda b: b,
                 response_deserializer=lambda b: b,
             )
+            call = stub(request, metadata=self._metadata, timeout=20)
             try:
-                stub(request, metadata=self._metadata, timeout=20)
+                for message in call:
+                    state: str | None = None
+                    for fnum, kind, value in _parse_fields(message):
+                        if fnum == 2 and kind == "bytes":
+                            state = value.decode("ascii", "replace")
+                    if state and state.upper() == "FAILED":
+                        raise TrumoreRemoteControlError(
+                            "vehicle rejected the climate command (asleep/offline)"
+                        )
+                    return
             except grpc.RpcError as err:
                 if err.code() not in (
                     grpc.StatusCode.UNKNOWN,
@@ -180,3 +191,5 @@ class TrumoreRemoteControl:
                     raise TrumoreRemoteControlError(
                         str(err.details() or err.code())
                     ) from err
+            finally:
+                call.cancel()

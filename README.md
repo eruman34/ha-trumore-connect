@@ -52,12 +52,14 @@ name in the Trumore app, e.g. `T10X`):
   (diagnostic entities; the device tracker exposes them as attributes)
 - `sensor.<model>_last_trip_*` / `sensor.<model>_trip_since_reset_*` — trip computer
 - `device_tracker.<model>_position` — GPS position / zone state
-- `switch.<model>_remote_a_c` — remote A/C start/stop. After a start the
-  vehicle reports "on" in up to ~4 minutes (it shows its own assumed state
-  until then); the vehicle auto-stops the remote A/C after 15 minutes.
+- `switch.<model>_remote_a_c` — remote A/C start/stop. A deeply sleeping
+  vehicle may drop the first command; the integration resends until the
+  vehicle confirms (the app behaves the same). After confirmation the vehicle
+  reports "on" in up to ~4 minutes; it auto-stops the remote A/C after
+  15 minutes.
 - `number.<model>_a_c_target_temperature` — remote A/C target (16–28 °C).
-  The value travels with a start command: setting it while the A/C runs
-  refreshes its 15-minute window, setting it while off starts it.
+  Like the app, the value cannot be changed while the A/C is running; it is
+  stored and sent with the next start command.
 
 Values are kept from the last valid reading when the vehicle is asleep or the
 cloud returns a placeholder ("--"), so entities do not drop to `unknown`.
