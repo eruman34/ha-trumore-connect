@@ -73,6 +73,12 @@
       "trip_since_reset_average_consumption": { "name": "Trip Since Reset Average Consumption" },
       "trip_since_reset_average_speed": { "name": "Trip Since Reset Average Speed" },
       "drive_mode": { "name": "Drive Mode" }
+    },
+    "switch": {
+      "climate_control": { "name": "Remote A/C" }
+    },
+    "number": {
+      "climate_temperature": { "name": "A/C Target Temperature" }
     }
   }
 }

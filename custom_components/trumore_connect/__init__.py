@@ -9,7 +9,12 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import TrumoreConfigEntry, TrumoreCoordinator, scan_interval_minutes
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.DEVICE_TRACKER]
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.DEVICE_TRACKER,
+    Platform.SWITCH,
+    Platform.NUMBER,
+]
 
 type TrumoreEntry = TrumoreConfigEntry
 

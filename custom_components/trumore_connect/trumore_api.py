@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import re
 import secrets
 import time
@@ -164,6 +165,23 @@ class TrumoreClient:
         self._access = state.get("access_token")
         self._refresh_token = state.get("refresh_token")
         self._expires_at = float(state.get("expires_at") or 0.0)
+
+    @property
+    def access_token(self) -> str | None:
+        return self._access
+
+    def device_id(self) -> str | None:
+        """Keycloak `sub` claim — the stable per-account device id the app sends."""
+        if not self._access:
+            return None
+        try:
+            payload = self._access.split(".")[1]
+            payload += "=" * (-len(payload) % 4)
+            claims = json.loads(base64.urlsafe_b64decode(payload))
+            sub = claims.get("sub")
+            return str(sub) if sub else None
+        except (ValueError, IndexError):
+            return None
 
     # ---- data -------------------------------------------------------------
 

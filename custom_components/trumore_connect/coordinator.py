@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+from functools import partial
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
@@ -20,6 +21,7 @@ from .const import (
     MIN_SCAN_INTERVAL,
     USER_AGENT,
 )
+from .remote_control import TrumoreRemoteControl, TrumoreRemoteControlError
 from .trumore_api import TrumoreApiError, TrumoreAuthError, TrumoreClient
 
 _LOGGER = logging.getLogger(__name__)
@@ -66,7 +68,39 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
         if state != self.config_entry.data.get("token_state"):
             new_data = {**self.config_entry.data, "token_state": state}
             self.hass.config_entries.async_update_entry(self.config_entry, data=new_data)
-        return self.client.extract(info)
+        data = self.client.extract(info)
+        await self._async_climate_status(data)
+        return data
+
+    async def _async_climate_status(self, data: dict) -> None:
+        """Merge remote A/C state; failures leave the rest of the data intact."""
+        try:
+            remote = TrumoreRemoteControl(
+                self.client.access_token or "", self.client.device_id()
+            )
+            status = await self.hass.async_add_executor_job(
+                partial(remote.get_status, self.config_entry.data[CONF_VIN])
+            )
+            data["climate_active"] = status.get("active")
+            data["climate_target"] = status.get("target_c")
+        except Exception as err:  # noqa: BLE001  (keep telemetry alive)
+            _LOGGER.debug("climate status unavailable: %s", err)
+            data["climate_active"] = None
+            data["climate_target"] = None
+
+    async def async_send_climate(self, action: int, target_c: float) -> None:
+        """Start (1) / stop (0) the remote A/C with a target temperature."""
+        await self.client.ensure_auth()
+        remote = TrumoreRemoteControl(
+            self.client.access_token or "", self.client.device_id()
+        )
+        vin = self.config_entry.data[CONF_VIN]
+        try:
+            await self.hass.async_add_executor_job(
+                partial(remote.set_climate, vin, action, target_c)
+            )
+        except TrumoreRemoteControlError as err:
+            raise UpdateFailed(f"climate command failed: {err}") from err
 
     async def async_shutdown(self) -> None:
         await super().async_shutdown()
