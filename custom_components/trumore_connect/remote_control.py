@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import logging
 import struct
+import time
 from typing import Any
 
 import grpc
@@ -154,10 +155,9 @@ class TrumoreRemoteControl:
         """Send start/stop with a target temperature.
 
         The reply is a stream with one message: {1: command-uuid, 2: state}.
-        state "FAILED" means the vehicle (e.g. deeply asleep) rejected the
-        command and a resend is worth trying; anything else is accepted.
-        A stream that ends with no message (END_STREAM error) counts as
-        accepted — observed behaviour of the gateway on success.
+        state "FAILED" means the vehicle did not take the command right now
+        (deeply asleep, or a previous command is still finishing). Like the
+        app's command queue, resend shortly before giving up.
         """
         inner = (
             _varint_field(1, action)
@@ -165,6 +165,17 @@ class TrumoreRemoteControl:
             + struct.pack("<f", target_c)
         )
         request = _field_bytes(1, vin.encode()) + _field_bytes(2, inner)
+        for attempt in range(3):
+            state = self._send_once(request)
+            if state is None or state.upper() != "FAILED":
+                return
+            time.sleep(10)
+        raise TrumoreRemoteControlError(
+            "vehicle rejected the climate command (asleep/offline)"
+        )
+
+    def _send_once(self, request: bytes) -> str | None:
+        """One Send call; returns the state string, or None if accepted silently."""
         with self._channel() as channel:
             stub = channel.unary_stream(
                 _SEND,
@@ -178,11 +189,7 @@ class TrumoreRemoteControl:
                     for fnum, kind, value in _parse_fields(message):
                         if fnum == 2 and kind == "bytes":
                             state = value.decode("ascii", "replace")
-                    if state and state.upper() == "FAILED":
-                        raise TrumoreRemoteControlError(
-                            "vehicle rejected the climate command (asleep/offline)"
-                        )
-                    return
+                    return state
             except grpc.RpcError as err:
                 if err.code() not in (
                     grpc.StatusCode.UNKNOWN,
@@ -193,3 +200,4 @@ class TrumoreRemoteControl:
                     ) from err
             finally:
                 call.cancel()
+        return None
