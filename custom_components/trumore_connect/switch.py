@@ -21,7 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 # the car can take several minutes to report a start (it may first have to
 # wake up); hold the assumed state and resend until the status confirms
 _ON_WINDOW = 600
-_OFF_WINDOW = 180
+_OFF_WINDOW = 300
 
 
 async def async_setup_entry(
@@ -75,13 +75,15 @@ class TrumoreClimateSwitch(
         )
         self._begin(ACTION_START, float(target))
         try:
-            await self.coordinator.async_send_climate(ACTION_START, float(target))
+            await self.coordinator.async_send_climate(
+                ACTION_START, float(target), retry=False
+            )
         except Exception:
-            # a sleeping vehicle rejects the first command (state "FAILED");
-            # the reconcile task resends to wake it, like the app does
-            _LOGGER.debug("first climate start rejected, will retry")
+            _LOGGER.debug("climate start send failed; reconcile will retry")
+        # The backend runs one command at a time: give the vehicle a long
+        # quiet window, resend at most once, then drop the assumed state.
         self.hass.async_create_task(
-            self._reconcile(ACTION_START, float(target), 90, 2)
+            self._reconcile(ACTION_START, float(target), 120, 1)
         )
 
     async def async_turn_off(self, **kwargs: object) -> None:
@@ -93,11 +95,13 @@ class TrumoreClimateSwitch(
         )
         self._begin(ACTION_STOP, float(target))
         try:
-            await self.coordinator.async_send_climate(ACTION_STOP, float(target))
+            await self.coordinator.async_send_climate(
+                ACTION_STOP, float(target), retry=False
+            )
         except Exception:
-            _LOGGER.debug("first climate stop rejected, will retry")
+            _LOGGER.debug("climate stop send failed; reconcile will retry")
         self.hass.async_create_task(
-            self._reconcile(ACTION_STOP, float(target), 45, 1)
+            self._reconcile(ACTION_STOP, float(target), 60, 1)
         )
 
     def _begin(self, action: int, target: float) -> None:
@@ -125,10 +129,12 @@ class TrumoreClimateSwitch(
             return
         if attempts > 0:
             try:
-                await self.coordinator.async_send_climate(action, target)
+                await self.coordinator.async_send_climate(
+                    action, target, retry=False
+                )
             except Exception:
                 pass
-            await self._reconcile(action, target, 60, attempts - 1)
+            await self._reconcile(action, target, 120, attempts - 1)
             return
         self._assumed = None
         self.async_write_ha_state()

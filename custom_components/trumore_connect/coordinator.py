@@ -91,11 +91,14 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
             data["climate_active"] = None
             data["climate_target"] = None
 
-    async def async_send_climate(self, action: int, target_c: float) -> None:
+    async def async_send_climate(
+        self, action: int, target_c: float, *, retry: bool = True
+    ) -> bool:
         """Start (1) / stop (0) the remote A/C with a target temperature.
 
-        A deeply sleeping vehicle drops the first command; the switch's
-        reconcile task resends like the app does until the status confirms.
+        retry=False sends exactly once and reports whether the vehicle
+        acknowledged; the caller's reconcile task owns any resend (the backend
+        serializes commands, spamming them makes them all fail).
         """
         await self.client.ensure_auth()
         remote = TrumoreRemoteControl(
@@ -103,8 +106,13 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
         )
         vin = self.config_entry.data[CONF_VIN]
         try:
-            await self.hass.async_add_executor_job(
-                partial(remote.set_climate, vin, action, target_c)
+            if retry:
+                await self.hass.async_add_executor_job(
+                    partial(remote.set_climate, vin, action, target_c)
+                )
+                return True
+            return await self.hass.async_add_executor_job(
+                partial(remote.try_climate, vin, action, target_c)
             )
         except TrumoreRemoteControlError as err:
             raise UpdateFailed(f"climate command failed: {err}") from err

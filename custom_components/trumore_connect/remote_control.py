@@ -8,11 +8,16 @@ Schema reverse-engineered against a live vehicle (Dec 2026):
   absent (proto3 default 0) while the A/C is off, ``1`` while it runs.
 - ``SendClimateControlCommand`` request is
   ``{1: string vin, 2: {1: varint action, 2: float target_c}}`` with
-  ``action`` 1 = start, 0 = stop. The server replies with an empty stream, so
-  a unary client sees an "END_STREAM" error; that means success here.
+  ``action`` 1 = start, 0 = stop. The reply is
+  ``{1: command-uuid, 2: state}``; ``FAILED`` means the vehicle did not
+  answer (deep sleep) or an earlier command is still in progress. The
+  backend runs one command at a time — sends must be spaced apart.
 
 Starting takes up to ~4 minutes to surface in the status (the app warns about
-this); stopping reflects quickly. The remote A/C auto-stops after 15 minutes.
+this); stopping reflects quickly once the vehicle is reachable. The remote
+A/C auto-stops after 15 minutes. A deeply sleeping vehicle only executes
+commands for the official app (push-based wake); from HA this works reliably
+when the vehicle is awake/recently used.
 
 The calls are blocking; call them from an executor thread.
 """
@@ -34,6 +39,12 @@ _SEND = f"/{_SERVICE}/SendClimateControlCommand"
 
 ACTION_STOP = 0
 ACTION_START = 1
+
+# The backend serializes climate commands per vehicle: two commands sent
+# seconds apart make the older one fail ("previous command did not finish").
+_MIN_CMD_GAP = 75.0
+_RETRY_DELAY = 120.0
+_LAST_SEND: dict[str, float] = {}
 
 
 class TrumoreRemoteControlError(Exception):
@@ -151,13 +162,11 @@ class TrumoreRemoteControl:
                 call.cancel()
         return {"active": None, "target_c": None}
 
-    def set_climate(self, vin: str, action: int, target_c: float) -> None:
-        """Send start/stop with a target temperature.
+    def try_climate(self, vin: str, action: int, target_c: float) -> bool:
+        """Send one climate command. True when the vehicle acknowledged it.
 
-        The reply is a stream with one message: {1: command-uuid, 2: state}.
-        state "FAILED" means the vehicle did not take the command right now
-        (deeply asleep, or a previous command is still finishing). Like the
-        app's command queue, resend shortly before giving up.
+        False means state ``FAILED``: the vehicle is unreachable or another
+        command is still in progress.
         """
         inner = (
             _varint_field(1, action)
@@ -165,13 +174,33 @@ class TrumoreRemoteControl:
             + struct.pack("<f", target_c)
         )
         request = _field_bytes(1, vin.encode()) + _field_bytes(2, inner)
-        for attempt in range(3):
-            state = self._send_once(request)
-            if state is None or state.upper() != "FAILED":
-                return
-            time.sleep(10)
+        gap = _MIN_CMD_GAP - (time.monotonic() - _LAST_SEND.get(vin, 0.0))
+        if gap > 0:
+            _LOGGER.debug("climate: waiting %.0fs before next command", gap)
+            time.sleep(gap)
+        state = self._send_once(request)
+        _LAST_SEND[vin] = time.monotonic()
+        return state is None or state.upper() != "FAILED"
+
+    def set_climate(self, vin: str, action: int, target_c: float) -> None:
+        """Send start/stop, retrying once after a slow pause.
+
+        The reply is a stream with one message: {1: command-uuid, 2: state}.
+        ``state == "FAILED"`` means the vehicle did not answer this command
+        (deep sleep, or a previous command is still in progress — the backend
+        only runs one climate command at a time, the app exposes the same as
+        "previous command did not finish"). Two commands sent seconds apart
+        cancel each other, so enforce a gap between sends and retry slowly,
+        mirroring the app's command queue.
+        """
+        if self.try_climate(vin, action, target_c):
+            return
+        _LOGGER.debug("climate: command failed (vehicle unreachable), retrying once")
+        time.sleep(_RETRY_DELAY)
+        if self.try_climate(vin, action, target_c):
+            return
         raise TrumoreRemoteControlError(
-            "vehicle rejected the climate command (asleep/offline)"
+            "vehicle unreachable (deep sleep); command was queued but not applied"
         )
 
     def _send_once(self, request: bytes) -> str | None:
