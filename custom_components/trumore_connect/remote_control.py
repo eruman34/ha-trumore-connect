@@ -132,8 +132,13 @@ class TrumoreRemoteControl:
         return grpc.secure_channel(GRPC_TARGET, grpc.ssl_channel_credentials())
 
     def get_status(self, vin: str) -> dict[str, Any]:
-        """Return {active: bool|None, target_c: float|None}."""
-        request = _field_bytes(1, vin.encode())
+        """Return {active: bool|None, target_c: float|None}.
+
+        The request carries a trailing watch flag (field 2 = 1): without it
+        the gateway closes the stream right after the snapshot, with it the
+        stream stays subscribed and pushes updates — like the app's card.
+        """
+        request = _field_bytes(1, vin.encode()) + bytes([0x10, 0x01])
         channel = self._channel()
         try:
             stub = channel.unary_stream(
