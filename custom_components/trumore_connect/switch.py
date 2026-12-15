@@ -65,17 +65,30 @@ class TrumoreClimateSwitch(
 
     async def async_turn_on(self, **kwargs: object) -> None:
         target = (self.coordinator.data or {}).get("climate_target") or 22.0
-        await self.coordinator.async_send_climate(ACTION_START, float(target))
+        # claim the state BEFORE the slow gRPC call so the UI never bounces
         self._assumed = True
         self._assumed_until = time.monotonic() + _ON_WINDOW
+        self.async_write_ha_state()
+        try:
+            await self.coordinator.async_send_climate(ACTION_START, float(target))
+        except Exception:
+            self._assumed = None
+            self.async_write_ha_state()
+            raise
         # the vehicle reflects the start in up to ~4 minutes
         self.hass.async_create_task(self._reconcile(300))
 
     async def async_turn_off(self, **kwargs: object) -> None:
         target = (self.coordinator.data or {}).get("climate_target") or 22.0
-        await self.coordinator.async_send_climate(ACTION_STOP, float(target))
         self._assumed = False
         self._assumed_until = time.monotonic() + _OFF_WINDOW
+        self.async_write_ha_state()
+        try:
+            await self.coordinator.async_send_climate(ACTION_STOP, float(target))
+        except Exception:
+            self._assumed = None
+            self.async_write_ha_state()
+            raise
         self.hass.async_create_task(self._reconcile(60))
 
     async def _reconcile(self, delay: float) -> None:
