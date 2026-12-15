@@ -83,7 +83,7 @@ class TrumoreClimateSwitch(
         # The backend runs one command at a time: give the vehicle a long
         # quiet window, resend at most once, then drop the assumed state.
         self.hass.async_create_task(
-            self._reconcile(ACTION_START, float(target), 120, 1)
+            self._reconcile(ACTION_START, float(target), 90, 2)
         )
 
     async def async_turn_off(self, **kwargs: object) -> None:
@@ -134,7 +134,7 @@ class TrumoreClimateSwitch(
                 )
             except Exception:
                 pass
-            await self._reconcile(action, target, 120, attempts - 1)
+            await self._reconcile(action, target, 90, attempts - 1)
             return
         self._assumed = None
         self.async_write_ha_state()

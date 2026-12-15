@@ -42,7 +42,7 @@ ACTION_START = 1
 
 # The backend serializes climate commands per vehicle: two commands sent
 # seconds apart make the older one fail ("previous command did not finish").
-_MIN_CMD_GAP = 75.0
+_MIN_CMD_GAP = 90.0
 _RETRY_DELAY = 120.0
 _LAST_SEND: dict[str, float] = {}
 
@@ -134,7 +134,8 @@ class TrumoreRemoteControl:
     def get_status(self, vin: str) -> dict[str, Any]:
         """Return {active: bool|None, target_c: float|None}."""
         request = _field_bytes(1, vin.encode())
-        with self._channel() as channel:
+        channel = self._channel()
+        try:
             stub = channel.unary_stream(
                 _GET,
                 request_serializer=lambda b: b,
@@ -158,8 +159,8 @@ class TrumoreRemoteControl:
                     return {"active": active if active is not None else False, "target_c": target}
             except grpc.RpcError as err:
                 raise TrumoreRemoteControlError(str(err.details())) from err
-            finally:
-                call.cancel()
+        finally:
+            channel.close()
         return {"active": None, "target_c": None}
 
     def try_climate(self, vin: str, action: int, target_c: float) -> bool:
@@ -204,21 +205,27 @@ class TrumoreRemoteControl:
         )
 
     def _send_once(self, request: bytes) -> str | None:
-        """One Send call; returns the state string, or None if accepted silently."""
-        with self._channel() as channel:
+        """One Send call; returns the state string, or None if accepted silently.
+
+        The call MUST run to its natural end (the stream terminates with an
+        error once the gateway is done): cancelling it right after the first
+        message aborts the command the gateway is still dispatching, and the
+        vehicle then never applies it.
+        """
+        channel = self._channel()
+        try:
             stub = channel.unary_stream(
                 _SEND,
                 request_serializer=lambda b: b,
                 response_deserializer=lambda b: b,
             )
-            call = stub(request, metadata=self._metadata, timeout=20)
+            call = stub(request, metadata=self._metadata, timeout=90)
+            state: str | None = None
             try:
                 for message in call:
-                    state: str | None = None
                     for fnum, kind, value in _parse_fields(message):
                         if fnum == 2 and kind == "bytes":
                             state = value.decode("ascii", "replace")
-                    return state
             except grpc.RpcError as err:
                 if err.code() not in (
                     grpc.StatusCode.UNKNOWN,
@@ -227,6 +234,6 @@ class TrumoreRemoteControl:
                     raise TrumoreRemoteControlError(
                         str(err.details() or err.code())
                     ) from err
-            finally:
-                call.cancel()
-        return None
+            return state
+        finally:
+            channel.close()
