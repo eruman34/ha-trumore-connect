@@ -20,6 +20,7 @@ from .const import (
     USER_AGENT,
     VEHICLE_INFO_URL,
     VEHICLES_URL,
+    WARRANTY_URL,
 )
 
 
@@ -214,6 +215,73 @@ class TrumoreClient:
         data = await self._get_json(VEHICLE_INFO_URL, {"vin": vin})
         return data if isinstance(data, dict) else {}
 
+    async def _post_json(self, url: str, body: dict[str, Any]) -> Any:
+        await self.ensure_auth()
+        for attempt in (1, 2):
+            try:
+                resp = await self._session.post(
+                    url, json=body, headers={"Authorization": f"Bearer {self._access}"}
+                )
+            except aiohttp.ClientError as err:
+                raise TrumoreApiError(str(err)) from err
+            if resp.status == 401 and attempt == 1:
+                self._expires_at = 0.0
+                await self.ensure_auth()
+                continue
+            if resp.status != 200:
+                raise TrumoreApiError(f"HTTP {resp.status} from {url}")
+            try:
+                return await resp.json()
+            except ValueError as err:
+                raise TrumoreApiError("non-JSON response") from err
+        raise TrumoreApiError("unauthorized after retry")
+
+    async def warranty_info(self, vin: str) -> dict[str, Any]:
+        """Warranty rows for one VIN from the super-app insurance gateway.
+
+        ``POST .../ExtendedWarranty/SmartDevices`` lists every vehicle on the
+        account; the response carries the factory warranty ("standart*") and
+        any extended warranty ("extended*") per coverage type.
+        """
+        data = await self._post_json(WARRANTY_URL, {})
+        for row in (data or {}).get("data") or []:
+            if row.get("vin") == vin:
+                return row
+        return {}
+
+    @staticmethod
+    def extract_warranties(row: dict[str, Any]) -> dict[str, Any]:
+        """Flatten the warranty row; the 0001-01-01 zero date means 'none'."""
+
+        def real_date(value: Any) -> str | None:
+            if not isinstance(value, str) or value.startswith("0001-"):
+                return None
+            return value
+
+        out: dict[str, Any] = {
+            "warranty_km_limit": None, "warranty_status": None,
+            "battery_warranty_km_limit": None, "battery_warranty_status": None,
+        }
+        for item in row.get("smartDeviceWarranties") or []:
+            coverage = (
+                "battery_warranty" if item.get("type") == "BATTERY" else "warranty"
+            )
+            # extended coverage wins over the factory one when present
+            start = real_date(item.get("extendedStartDate") if item.get("isExtended") else None) \
+                or real_date(item.get("standartStartDate"))
+            end = real_date(item.get("extendedEndDate") if item.get("isExtended") else None) \
+                or real_date(item.get("standartEndDate"))
+            status = item.get("extendedStatus") if item.get("isExtended") else item.get("standartStatus")
+            out[f"{coverage}_start"] = start
+            out[f"{coverage}_end"] = end
+            out[f"{coverage}_status"] = (status or "NONE").lower()
+            out[f"{coverage}_km_limit"] = (
+                item.get("extendedMileageLimit")
+                if item.get("isExtended") and item.get("extendedMileageLimit")
+                else item.get("standartMileageLimit")
+            ) or None
+        return out
+
     @staticmethod
     def extract(data: dict[str, Any]) -> dict[str, Any]:
         """Flatten the VehicleInfo payload to plain fields."""
@@ -279,6 +347,11 @@ class TrumoreClient:
         out["drive_mode"] = (
             mode.replace("DRIVEMODE_", "").title() if isinstance(mode, str) and mode else None
         )
+
+        # vehicle software version (matches the app's "Yazılım sürümü" card)
+        ver = data.get("versionInfo") or {}
+        out["software_version"] = ver.get("version") or None
+        out["software_updated_on"] = ver.get("updatedOn") or None
         return out
 
     async def close(self) -> None:

@@ -11,6 +11,11 @@ AUTH_EXEC_ID = "e2532009-5929-4219-9c18-350b8f440054"  # e-mail quick-login flow
 VEHICLES_URL = "https://navigation-api.togg.cloud/v/api/Vehicles"
 VEHICLE_INFO_URL = "https://tva-api.togg.cloud/info/api/v3/VehicleInfo"
 
+# Super-app REST gateway (insurance / warranty / vin-manage family)
+WARRANTY_URL = (
+    "https://superapp-api.channels.togg.cloud/insurance/api/v1/ExtendedWarranty/SmartDevices"
+)
+
 USER_AGENT = "Mozilla/5.0 (Linux; Android 15) Chrome/131"
 
 CONF_VIN = "vin"

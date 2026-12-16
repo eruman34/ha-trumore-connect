@@ -51,12 +51,15 @@ name in the Trumore app, e.g. `T10X`):
 - `sensor.<model>_gps_latitude` / `..._gps_longitude` — raw GPS coordinates
   (diagnostic entities; the device tracker exposes them as attributes)
 - `sensor.<model>_last_trip_*` / `sensor.<model>_trip_since_reset_*` — trip computer
+- `sensor.<model>_software_version` — vehicle software version
+- `sensor.<model>_warranty_end` / `sensor.<model>_battery_warranty_end` —
+  warranty end dates; start date, status and mileage limit are attributes
 - `device_tracker.<model>_position` — GPS position / zone state
-- `switch.<model>_remote_a_c` — remote A/C start/stop. A deeply sleeping
-  vehicle may drop the first command; the integration resends until the
-  vehicle confirms (the app behaves the same). After confirmation the vehicle
-  reports "on" in up to ~4 minutes; it auto-stops the remote A/C after
-  15 minutes.
+- `switch.<model>_remote_a_c` — remote A/C start/stop. The backend only
+  accepts a new start ~10 minutes after the previous climate command; a
+  rejected start is retried once after that delay. After confirmation the
+  vehicle reports "on" in under a minute; it auto-stops the remote A/C
+  after 15 minutes.
 - `number.<model>_a_c_target_temperature` — remote A/C target (16–28 °C).
   Like the app, the value cannot be changed while the A/C is running; it is
   stored and sent with the next start command.

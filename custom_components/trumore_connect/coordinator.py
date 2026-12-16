@@ -5,6 +5,7 @@ from datetime import timedelta
 import asyncio
 import logging
 from functools import partial
+from time import monotonic
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
@@ -29,6 +30,9 @@ _LOGGER = logging.getLogger(__name__)
 
 type TrumoreConfigEntry = ConfigEntry[TrumoreCoordinator]
 
+# warranty data is effectively static; refetch once a day
+_WARRANTY_TTL = 86400.0
+
 
 def scan_interval_minutes(entry: TrumoreConfigEntry) -> int:
     return max(
@@ -52,6 +56,8 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
         )
         session: aiohttp.ClientSession = async_get_clientsession(hass)
         self.client = TrumoreClient(session, entry.data["username"], entry.data["password"])
+        self._warranty: dict = {}
+        self._warranty_at = 0.0
         # A/C target staged by the number entity, sent with the next start
         self.climate_pending_target: float | None = None
         state = entry.data.get("token_state")
@@ -72,8 +78,29 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
             new_data = {**self.config_entry.data, "token_state": state}
             self.hass.config_entries.async_update_entry(self.config_entry, data=new_data)
         data = self.client.extract(info)
+        await self._async_warranty_status(data)
         await self._async_climate_status(data)
         return data
+
+    async def _async_warranty_status(self, data: dict) -> None:
+        """Merge warranty fields; fetched on first refresh and once a day.
+
+        Warranty dates never move during a HA session, so the insurance
+        gateway is not hammered every poll. Failures leave the keys absent.
+        """
+        now = monotonic()
+        if self._warranty_at and now - self._warranty_at < _WARRANTY_TTL:
+            data.update(self._warranty)
+            return
+        try:
+            row = await self.client.warranty_info(self.config_entry.data[CONF_VIN])
+            fields = self.client.extract_warranties(row)
+        except Exception as err:  # noqa: BLE001  (keep telemetry alive)
+            _LOGGER.debug("warranty info unavailable: %s", err)
+            return
+        self._warranty = fields
+        self._warranty_at = now
+        data.update(fields)
 
     async def _async_climate_status(self, data: dict) -> None:
         """Merge remote A/C state; failures leave the rest of the data intact."""

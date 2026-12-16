@@ -197,24 +197,24 @@ class TrumoreRemoteControl:
         return state is None or state.upper() != "FAILED"
 
     def set_climate(self, vin: str, action: int, target_c: float) -> None:
-        """Send start/stop, retrying once after a slow pause.
+        """Send start/stop, retrying once after a 10-minute pause.
 
-        The reply is a stream with one message: {1: command-uuid, 2: state}.
-        ``state == "FAILED"`` means the vehicle did not answer this command
-        (deep sleep, or a previous command is still in progress — the backend
-        only runs one climate command at a time, the app exposes the same as
-        "previous command did not finish"). Two commands sent seconds apart
-        cancel each other, so enforce a gap between sends and retry slowly,
-        mirroring the app's command queue.
+        The reply is a two-phase stream: the first message is always a
+        ``PENDING``/``IN-PROGRESS`` placeholder, the real outcome
+        (``COMPLETED``/``FAILED``) is the next message. A start answered
+        ``FAILED`` is not a delivery failure — the backend refuses a new
+        start until ~10 minutes after the previous climate command (the
+        app shows the same as a spinner then "this may take a few
+        minutes"). Retrying earlier always fails, so retry once, late.
         """
         if self.try_climate(vin, action, target_c):
             return
-        _LOGGER.debug("climate: command failed (vehicle unreachable), retrying once")
+        _LOGGER.debug("climate: start rejected (recent prior command), retrying after %ss", _RETRY_DELAY)
         time.sleep(_RETRY_DELAY)
         if self.try_climate(vin, action, target_c):
             return
         raise TrumoreRemoteControlError(
-            "vehicle unreachable (deep sleep); command was queued but not applied"
+            "climate command rejected; it was sent but the vehicle did not apply it"
         )
 
     def _send_once(self, request: bytes) -> str | None:

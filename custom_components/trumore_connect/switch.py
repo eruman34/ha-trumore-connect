@@ -18,9 +18,10 @@ from .remote_control import ACTION_START, ACTION_STOP
 
 _LOGGER = logging.getLogger(__name__)
 
-# the car can take several minutes to report a start (it may first have to
-# wake up); hold the assumed state and resend until the status confirms
-_ON_WINDOW = 600
+# the backend only accepts a new climate start ~10 minutes after the last
+# climate command, so the assumed-ON window must survive one full retry
+# cycle (check at +10 min, resend, confirm by +~21 min).
+_ON_WINDOW = 1300
 _OFF_WINDOW = 300
 
 
@@ -83,7 +84,7 @@ class TrumoreClimateSwitch(
         # The backend runs one command at a time: give the vehicle a long
         # quiet window, resend at most once, then drop the assumed state.
         self.hass.async_create_task(
-            self._reconcile(ACTION_START, float(target), 90, 2)
+            self._reconcile(ACTION_START, float(target), 600, 1)
         )
 
     async def async_turn_off(self, **kwargs: object) -> None:
@@ -118,7 +119,12 @@ class TrumoreClimateSwitch(
     async def _reconcile(
         self, action: int, target: float, delay: float, attempts: int
     ) -> None:
-        """Confirm the command; resend if the vehicle dropped it (deep sleep)."""
+        """Confirm the command; resend once if it was rejected.
+
+        Starts use a 600 s cadence: the backend rejects a new start until
+        ~10 minutes after the previous climate command (live-vehicle
+        tested 2026-12-16).
+        """
         await asyncio.sleep(delay)
         await self.coordinator.async_request_refresh()
         actual = (self.coordinator.data or {}).get("climate_active")
@@ -134,7 +140,7 @@ class TrumoreClimateSwitch(
                 )
             except Exception:
                 pass
-            await self._reconcile(action, target, 90, attempts - 1)
+            await self._reconcile(action, target, delay, attempts - 1)
             return
         self._assumed = None
         self.async_write_ha_state()

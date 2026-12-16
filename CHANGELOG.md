@@ -4,27 +4,26 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
-## [0.2.0] - 2026-12-15
+## [0.2.0] - 2026-12-16
 
 ### Added
 - Remote A/C: `switch.<model>_remote_a_c` (start/stop) and
   `number.<model>_a_c_target_temperature` (16–28 °C, 1 °C steps, matching
   the app — the target is stored while the A/C runs and sent with the next
   start, like the app does).
+- `sensor.<model>_software_version`, `sensor.<model>_warranty_end` and
+  `sensor.<model>_battery_warranty_end` — same data as the app's vehicle
+  info screens (dates carry status and mileage limit as attributes).
 - Market icon: brand assets moved to the repository root (`brand/`).
 
 ### Fixed
 - Coordinates show `0.000000°` instead of "unavailable" before the first fix.
 - The switch no longer bounces back after a successful stop (assumed state
   is written before the command runs).
-
-### Behaviour notes (verified against a live vehicle)
-- The backend serializes climate commands: rapid resends cancel each other,
-  so a press sends one command and resends at most once after two minutes.
-- Starting can take up to 4 minutes to appear in the status.
-- A deeply sleeping vehicle only executes climate commands for the official
-  app (push-based wake); the integration controls the A/C reliably when the
-  vehicle is awake or was recently used.
+- Remote start is read from the full command stream (the first reply is
+  always a queued placeholder; the real result follows it). A rejected
+  start is retried once after 10 minutes — the backend only accepts a new
+  start that long after the previous climate command.
 
 ## [0.1.5] - 2026-12-14
 

@@ -39,6 +39,8 @@ class TrumoreSensorDescription(SensorEntityDescription):
     # shown when no value was ever received (fresh install) — keeps the entity
     # readable instead of "unknown" for coordinates that legitimately start at 0
     default: Any = None
+    # optional side attributes shown in the entity details (not the dashboard)
+    attrs_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
 
 SENSORS: tuple[TrumoreSensorDescription, ...] = (
@@ -217,6 +219,42 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         icon="mdi:steering",
         value_fn=lambda d: d.get("drive_mode"),
     ),
+    TrumoreSensorDescription(
+        key="software_version",
+        translation_key="software_version",
+        icon="mdi:chip",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("software_version"),
+        attrs_fn=lambda d: {
+            "updated_on": d.get("software_updated_on"),
+        },
+    ),
+    TrumoreSensorDescription(
+        key="warranty_end",
+        translation_key="warranty_end",
+        device_class=SensorDeviceClass.DATE,
+        icon="mdi:shield-check",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("warranty_end"),
+        attrs_fn=lambda d: {
+            "start": d.get("warranty_start"),
+            "status": d.get("warranty_status"),
+            "mileage_limit_km": d.get("warranty_km_limit"),
+        },
+    ),
+    TrumoreSensorDescription(
+        key="battery_warranty_end",
+        translation_key="battery_warranty_end",
+        device_class=SensorDeviceClass.DATE,
+        icon="mdi:battery-heart-variant",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("battery_warranty_end"),
+        attrs_fn=lambda d: {
+            "start": d.get("battery_warranty_start"),
+            "status": d.get("battery_warranty_status"),
+            "mileage_limit_km": d.get("battery_warranty_km_limit"),
+        },
+    ),
 )
 
 
@@ -264,6 +302,10 @@ class TrumoreSensor(RestoreEntity, CoordinatorEntity[TrumoreCoordinator], Sensor
                     from homeassistant.util import dt as dt_util
 
                     self._last_valid = dt_util.parse_datetime(last.state)
+                elif self.entity_description.device_class == SensorDeviceClass.DATE:
+                    from homeassistant.util import dt as dt_util
+
+                    self._last_valid = dt_util.parse_date(last.state)
                 else:
                     try:
                         self._last_valid = float(last.state)
@@ -281,6 +323,10 @@ class TrumoreSensor(RestoreEntity, CoordinatorEntity[TrumoreCoordinator], Sensor
             from homeassistant.util import dt as dt_util
 
             return dt_util.parse_datetime(value)
+        if self.entity_description.device_class == SensorDeviceClass.DATE and isinstance(value, str):
+            from homeassistant.util import dt as dt_util
+
+            return dt_util.parse_date(value[:10])
         if value is not None:
             self._last_valid = value
         elif self.entity_description.keep_last and self._last_valid is not None:
@@ -288,3 +334,9 @@ class TrumoreSensor(RestoreEntity, CoordinatorEntity[TrumoreCoordinator], Sensor
         elif self.entity_description.default is not None:
             return self.entity_description.default
         return value
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.attrs_fn is None or self.coordinator.data is None:
+            return None
+        return {k: v for k, v in self.entity_description.attrs_fn(self.coordinator.data).items() if v}

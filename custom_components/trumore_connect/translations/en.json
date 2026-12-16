@@ -120,6 +120,15 @@
       },
       "drive_mode": {
         "name": "Drive Mode"
+      },
+      "software_version": {
+        "name": "Software Version"
+      },
+      "warranty_end": {
+        "name": "Warranty End Date"
+      },
+      "battery_warranty_end": {
+        "name": "Battery Warranty End Date"
       }
     },
     "switch": {

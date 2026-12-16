@@ -72,7 +72,10 @@
       "trip_since_reset_duration": { "name": "Trip Since Reset Duration" },
       "trip_since_reset_average_consumption": { "name": "Trip Since Reset Average Consumption" },
       "trip_since_reset_average_speed": { "name": "Trip Since Reset Average Speed" },
-      "drive_mode": { "name": "Drive Mode" }
+      "drive_mode": { "name": "Drive Mode" },
+      "software_version": { "name": "Software Version" },
+      "warranty_end": { "name": "Warranty End Date" },
+      "battery_warranty_end": { "name": "Battery Warranty End Date" }
     },
     "switch": {
       "climate_control": { "name": "Remote A/C" }
