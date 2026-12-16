@@ -8,10 +8,15 @@ Schema reverse-engineered against a live vehicle (Dec 2026):
   absent (proto3 default 0) while the A/C is off, ``1`` while it runs.
 - ``SendClimateControlCommand`` request is
   ``{1: string vin, 2: {1: varint action, 2: float target_c}}`` with
-  ``action`` 1 = start, 0 = stop. The reply is
-  ``{1: command-uuid, 2: state}``; ``FAILED`` means the vehicle did not
-  answer (deep sleep) or an earlier command is still in progress. The
-  backend runs one command at a time — sends must be spaced apart.
+  ``action`` 1 = start, 0 = stop. The reply is a STREAM of
+  ``{1: command-uuid, 2: state}`` messages: the first is always
+  ``PENDING``/``IN-PROGRESS``; the real outcome (``COMPLETED`` or
+  ``FAILED``) arrives as the second message a few seconds later, and the
+  stream ends there. Reading to the end of the stream is mandatory —
+  stopping early (or cancelling) aborts the command server-side. A start
+  rejected with ``FAILED`` right after a stop only succeeds after a ~5
+  minute pause; the backend runs one command at a time — sends must be
+  spaced apart.
 
 Starting takes up to ~4 minutes to surface in the status (the app warns about
 this); stopping reflects quickly once the vehicle is reachable. The remote
@@ -43,7 +48,10 @@ ACTION_START = 1
 # The backend serializes climate commands per vehicle: two commands sent
 # seconds apart make the older one fail ("previous command did not finish").
 _MIN_CMD_GAP = 90.0
-_RETRY_DELAY = 120.0
+# Live-vehicle test (2026-12-16): a start rejected right after a stop only
+# succeeds once ~5 minutes have passed since the last climate command; 90-200s
+# retries all came back FAILED while a 300s retry completed.
+_RETRY_DELAY = 300.0
 _LAST_SEND: dict[str, float] = {}
 
 
