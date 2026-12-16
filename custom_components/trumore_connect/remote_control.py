@@ -45,13 +45,13 @@ _SEND = f"/{_SERVICE}/SendClimateControlCommand"
 ACTION_STOP = 0
 ACTION_START = 1
 
-# The backend serializes climate commands per vehicle: two commands sent
-# seconds apart make the older one fail ("previous command did not finish").
+# Live-vehicle tests (2026-12-16): the stream is two-phase - first message is
+# always PENDING/IN-PROGRESS, the real COMPLETED/FAILED is the next one. A
+# start rejected right after a prior command completed only after >=10 minutes;
+# 90-300s retries still came back FAILED. One start after a 10-minute quiet
+# period: PENDING, COMPLETED -> vehicle ACTIVE in 37 s, single shot.
 _MIN_CMD_GAP = 90.0
-# Live-vehicle test (2026-12-16): a start rejected right after a stop only
-# succeeds once ~5 minutes have passed since the last climate command; 90-200s
-# retries all came back FAILED while a 300s retry completed.
-_RETRY_DELAY = 300.0
+_RETRY_DELAY = 600.0
 _LAST_SEND: dict[str, float] = {}
 
 
